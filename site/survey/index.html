@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Teacher Dashboard - feedback</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root{
+    --ink:#151a21; --muted:#5d6673; --line:#e2e6ec; --card:#ffffff;
+    --accent:#0E156B; --accent-soft:#eef2ff; --ok:#0f7a5a; --warn:#b42318;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#f7f8fa 0%,#eef1f6 100%);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    padding:28px 16px 56px;
+  }
+  .wrap{max-width:680px;margin:0 auto}
+  header{margin:0 0 18px}
+  .eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-size:26px;line-height:1.25;margin:6px 0 8px;letter-spacing:-.01em}
+  .lede{margin:0;color:var(--muted);font-size:15px}
+  form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -18px rgba(16,24,40,.25);padding:22px 22px 20px}
+  .q{padding:18px 0;border-top:1px solid var(--line)}
+  .q:first-of-type{border-top:0;padding-top:4px}
+  .q legend, .q .label{font-weight:600;font-size:15.5px;margin:0 0 4px;display:block;padding:0}
+  fieldset{border:0;margin:0;padding:0}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{position:relative;display:flex}
+  .opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .opt span{
+    display:flex;align-items:center;gap:8px;
+    border:1px solid var(--line);border-radius:999px;
+    padding:9px 14px;font-size:14px;color:var(--ink);background:#fff;cursor:pointer;
+    transition:border-color .12s,background .12s,box-shadow .12s;
+    user-select:none;
+  }
+  .opt span:hover{border-color:#c3cad6;background:#fbfcfd}
+  .opt input:checked + span{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+  .opt input:focus-visible + span{outline:2px solid #93a9f5;outline-offset:2px}
+  .scale{display:flex;gap:8px;flex-wrap:wrap}
+  .scale .opt{flex:1 1 84px}
+  .scale .opt span{justify-content:center;width:100%;border-radius:10px;padding:12px 6px;font-weight:600}
+  .scale-note{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:7px;gap:12px}
+  textarea,input[type=text]{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;
+  }
+  textarea{min-height:84px;resize:vertical}
+  textarea:focus,input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+  .optional{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:6px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:1px}
+  .actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
+  button{
+    appearance:none;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:15px;
+    padding:12px 22px;cursor:pointer;transition:background .12s,opacity .12s;
+  }
+  button:hover{background:#1a43bd}
+  button:disabled{opacity:.55;cursor:default}
+  .foot{font-size:12.5px;color:var(--muted)}
+  .err{color:var(--warn);font-size:13.5px;margin:12px 0 0;display:none}
+  .err.show{display:block}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .done{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px 26px;text-align:center;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -18px rgba(16,24,40,.25)}
+  .done .tick{width:44px;height:44px;border-radius:50%;background:#e7f6f0;color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px}
+  .done h2{margin:0 0 8px;font-size:21px}
+  .done p{margin:0;color:var(--muted);font-size:15px}
+  @media (max-width:480px){
+    body{padding:20px 12px 40px}
+    h1{font-size:22px}
+    form{padding:18px 16px}
+    .scale .opt{flex:1 1 60px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Teacher Dashboard</div>
+    <h1>Quick feedback</h1>
+    <p class="lede">Thanks for trying the dashboard. Eleven short questions: most are one click, and the written ones are optional. Your answers go straight to the person who built it.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <div class="q">
+      <fieldset>
+        <legend>1. How useful was the dashboard for your course?</legend>
+        <div class="scale" role="radiogroup">
+          <label class="opt"><input type="radio" name="usefulness" value="1"><span>1</span></label>
+          <label class="opt"><input type="radio" name="usefulness" value="2"><span>2</span></label>
+          <label class="opt"><input type="radio" name="usefulness" value="3"><span>3</span></label>
+          <label class="opt"><input type="radio" name="usefulness" value="4"><span>4</span></label>
+          <label class="opt"><input type="radio" name="usefulness" value="5"><span>5</span></label>
+        </div>
+        <div class="scale-note"><span>Not useful</span><span>Very useful</span></div>
+      </fieldset>
+    </div>
+
+    <div class="q">
+      <fieldset>
+        <legend>2. Would you use it again for your courses?</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="reuse_again" value="definitely"><span>Definitely</span></label>
+          <label class="opt"><input type="radio" name="reuse_again" value="probably"><span>Probably</span></label>
+          <label class="opt"><input type="radio" name="reuse_again" value="not_sure"><span>Not sure</span></label>
+          <label class="opt"><input type="radio" name="reuse_again" value="no"><span>No</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="q">
+      <fieldset>
+        <legend>3. Did you find what you were looking for quickly?</legend>
+        <div class="scale" role="radiogroup">
+          <label class="opt"><input type="radio" name="find_speed" value="1"><span>1</span></label>
+          <label class="opt"><input type="radio" name="find_speed" value="2"><span>2</span></label>
+          <label class="opt"><input type="radio" name="find_speed" value="3"><span>3</span></label>
+          <label class="opt"><input type="radio" name="find_speed" value="4"><span>4</span></label>
+          <label class="opt"><input type="radio" name="find_speed" value="5"><span>5</span></label>
+        </div>
+        <div class="scale-note"><span>Took a while</span><span>Straight away</span></div>
+      </fieldset>
+    </div>
+
+    <div class="q">
+      <fieldset>
+        <legend>4. Is the layout and order of the page clear?</legend>
+        <div class="scale" role="radiogroup">
+          <label class="opt"><input type="radio" name="layout_clarity" value="1"><span>1</span></label>
+          <label class="opt"><input type="radio" name="layout_clarity" value="2"><span>2</span></label>
+          <label class="opt"><input type="radio" name="layout_clarity" value="3"><span>3</span></label>
+          <label class="opt"><input type="radio" name="layout_clarity" value="4"><span>4</span></label>
+          <label class="opt"><input type="radio" name="layout_clarity" value="5"><span>5</span></label>
+        </div>
+        <div class="scale-note"><span>Not clear</span><span>Very clear</span></div>
+      </fieldset>
+    </div>
+
+    <div class="q">
+      <label class="label" for="coursepage">5. What do you need on the course page to make a decision quickly?<span class="optional">optional</span></label>
+      <textarea id="coursepage" name="course_page_needs" maxlength="2000" placeholder="The thing you look for first when you open a course."></textarea>
+    </div>
+
+    <div class="q">
+      <label class="label" for="chart">6. What number or chart is missing from the overall analysis?<span class="optional">optional</span></label>
+      <textarea id="chart" name="missing_chart" maxlength="2000" placeholder="A figure you'd expect to see and don't."></textarea>
+    </div>
+
+    <div class="q">
+      <fieldset>
+        <legend>7. Would it help if the page gave a short written conclusion or suggested next steps based on the course's current state?</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="conclusion_helpful" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="conclusion_helpful" value="maybe"><span>Maybe</span></label>
+          <label class="opt"><input type="radio" name="conclusion_helpful" value="no"><span>No</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="q">
+      <label class="label" for="missing">8. What is missing for you to rely on this instead of the D2L gradebook?<span class="optional">optional</span></label>
+      <textarea id="missing" name="missing_for_reliance" maxlength="2000" placeholder="What would have to be there before you'd use it as your main view of the course."></textarea>
+    </div>
+
+    <div class="q">
+      <label class="label" for="improvements">9. What would you change or add?<span class="optional">optional</span></label>
+      <textarea id="improvements" name="improvements" maxlength="2000" placeholder="Anything that got in your way, or that you wish it did."></textarea>
+    </div>
+
+    <div class="q">
+      <fieldset>
+        <legend>10. Would you like a short training session on the dashboard?</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="training_session" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="training_session" value="no"><span>No</span></label>
+          <label class="opt"><input type="radio" name="training_session" value="not_sure"><span>Not sure</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="q">
+      <label class="label" for="contact">11. Your name or email<span class="optional">optional</span></label>
+      <p class="hint">Only if you're happy to be contacted about your feedback.</p>
+      <input type="text" id="contact" name="contact" maxlength="200" autocomplete="email" placeholder="Name or email">
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="company">Company</label>
+      <input type="text" id="company" name="company" tabindex="-1" autocomplete="off">
+    </div>
+
+    <p class="err" id="err" role="alert"></p>
+
+    <div class="actions">
+      <button type="submit" id="send">Send feedback</button>
+      <span class="foot">No account needed. Answers are stored privately.</span>
+    </div>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <div class="tick" aria-hidden="true">&#10003;</div>
+    <h2>Thank you</h2>
+    <p>Your feedback is in. It genuinely helps shape what gets fixed next.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SUPABASE_URL = "https://egsagalwjmhiijuulamg.supabase.co";
+  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnc2FnYWx3am1oaWlqdXVsYW1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDY4MTksImV4cCI6MjExMTcyMjgxOX0.QX9O9nr1VKukSjYVzD6Ah8qH2LGx2PbhBJMQ9hlJw_8";
+  var form = document.getElementById('f');
+  var err = document.getElementById('err');
+  var btn = document.getElementById('send');
+  var done = document.getElementById('done');
+
+  function val(name){
+    var el = form.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : null;
+  }
+  function text(id){
+    var el = document.getElementById(id);
+    return el && el.value.trim() ? el.value.trim() : null;
+  }
+  function fail(msg){
+    err.textContent = msg;
+    err.className = 'err show';
+    btn.disabled = false;
+    btn.textContent = 'Send feedback';
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    err.className = 'err';
+    if (document.getElementById('company').value) return; // bot
+
+    var usefulness = val('usefulness');
+    var reuse = val('reuse_again');
+    var speed = val('find_speed');
+    var clarity = val('layout_clarity');
+    var conclusion = val('conclusion_helpful');
+    var training = val('training_session');
+
+    if (!usefulness) return fail('Please answer question 1.');
+    if (!reuse) return fail('Please answer question 2.');
+    if (!speed) return fail('Please answer question 3.');
+    if (!clarity) return fail('Please answer question 4.');
+    if (!conclusion) return fail('Please answer question 7.');
+    if (!training) return fail('Please answer question 10.');
+
+    var body = {
+      usefulness: Number(usefulness),
+      reuse_again: reuse,
+      find_speed: Number(speed),
+      layout_clarity: Number(clarity),
+      course_page_needs: text('coursepage'),
+      missing_chart: text('chart'),
+      conclusion_helpful: conclusion,
+      missing_for_reliance: text('missing'),
+      improvements: text('improvements'),
+      training_session: training,
+      contact: text('contact'),
+      page: 'survey',
+      user_agent: (navigator.userAgent || '').slice(0, 300)
+    };
+
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    fetch(SUPABASE_URL + '/rest/v1/survey_responses', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(body)
+    }).then(function(r){
+      if (!r.ok) throw new Error('status ' + r.status);
+      form.hidden = true;
+      done.hidden = false;
+      window.scrollTo({top:0, behavior:'smooth'});
+    }).catch(function(){
+      fail("That didn't send. Please check your connection and try again.");
+    });
+  });
+})();
+</script>
+</body>
+</html>
