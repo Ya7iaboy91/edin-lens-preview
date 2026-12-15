@@ -33,6 +33,20 @@
   tr:last-child td{border-bottom:0}
   .empty{color:var(--muted);padding:22px;text-align:center}
   #panel{display:none}
+  /* Visits: a plain counter of page views on this site. Anonymous - no address, no cookie, no name. */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin:18px 0 2px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .stat b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+  .stat em{display:block;font-style:normal;font-size:12px;color:var(--muted);line-height:1.35}
+  .statlists{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 0}
+  .statlist{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .statlist h3{margin:0 0 8px;font-size:13px;font-weight:700}
+  .statlist .slrow{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:4px 0}
+  .statlist .slrow span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .statlist .slrow i{flex:0 0 auto;height:6px;border-radius:3px;background:#c7d2fe}
+  .statlist .slrow b{flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .statlist .slnone{color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -50,6 +64,8 @@
   </div>
 
   <div id="panel">
+    <div class="stats" id="stats"></div>
+    <div class="statlists" id="statlists"></div>
     <div class="bar">
       <span class="count" id="count"></span>
       <div class="row" style="margin:0">
@@ -87,6 +103,54 @@
     var d = new Date(v);
     if (isNaN(d)) return String(v);
     return d.toLocaleString(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }
+  // The visit counter. The browser keeps a random id for itself; nothing about the person is sent.
+  function visitor(){
+    try {
+      var k = 'sd-visitor', v = localStorage.getItem(k);
+      if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, v); }
+      return v;
+    } catch (e) { return ''; }
+  }
+  function ping(){
+    try {
+      fetch('/api/visit', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ path: '/survey/responses', visitor: visitor() }) }).catch(function(){});
+    } catch (e) {}
+  }
+  function loadStats(pw){
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/page_view_stats', {
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({ p_token: pw })
+    }).then(function(r){ if (!r.ok) throw new Error('stats'); return r.json(); });
+  }
+  function statCard(label, value, note){
+    return '<div class="stat"><small>' + esc(label) + '</small><b>' + esc(value) + '</b><em>' + esc(note || '') + '</em></div>';
+  }
+  function statList(title, pairs, empty){
+    var rows = pairs || [];
+    if (!rows.length) return '<div class="statlist"><h3>' + esc(title) + '</h3><p class="slnone">' + esc(empty) + '</p></div>';
+    var max = 1;
+    rows.forEach(function(p){ if (Number(p[1]) > max) max = Number(p[1]); });
+    var html = '<div class="statlist"><h3>' + esc(title) + '</h3>';
+    rows.slice(0, 8).forEach(function(p){
+      html += '<div class="slrow"><span title="' + esc(p[0]) + '">' + esc(p[0]) + '</span><i style="width:' + Math.max(3, Math.round(60 * Number(p[1]) / max)) + 'px"></i><b>' + esc(p[1]) + '</b></div>';
+    });
+    return html + '</div>';
+  }
+  function renderStats(s){
+    var box = document.getElementById('stats'), lists = document.getElementById('statlists');
+    if (!s) { box.innerHTML = ''; lists.innerHTML = ''; return; }
+    var ret = Number(s.d30) ? Math.round(100 * Number(s.returning30) / Math.max(1, Number(s.visitors30))) + '%' : '-';
+    box.innerHTML = statCard('Visits today', s.today, 'page views since midnight')
+      + statCard('Last 7 days', s.d7, 'page views')
+      + statCard('Last 30 days', s.d30, 'page views')
+      + statCard('All time', s.total, 'since the counter started')
+      + statCard('Browsers, 30 days', s.visitors30, 'a browser, not a person')
+      + statCard('Came back', ret, 'of those browsers');
+    lists.innerHTML = statList('Pages, 30 days', s.paths, 'Nothing yet.')
+      + statList('Devices, 30 days', s.devices, 'Nothing yet.')
+      + statList('Cities, 30 days', s.cities, 'Nothing yet.');
   }
   function load(pw){
     return fetch(SUPABASE_URL + '/rest/v1/rpc/survey_list', {
@@ -154,6 +218,7 @@
       gate.style.display = 'none';
       panel.style.display = 'block';
       render();
+      loadStats(pw).then(renderStats).catch(function(){ renderStats(null); });
     }).catch(function(ex){
       err.textContent = ex.message === 'bad passcode' ? 'That passcode is not right.' : "Couldn't load responses. Try again.";
       err.hidden = false;
@@ -166,6 +231,7 @@
     load(token).then(function(data){ rows = data || []; render(); });
   });
   document.getElementById('csv').addEventListener('click', download);
+  ping();
 })();
 </script>
 </body>
