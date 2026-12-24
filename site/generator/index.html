@@ -57,7 +57,7 @@ body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif
 .field input[type=text],.field input[type=number]{width:100%;height:38px;padding:8px 10px;border:1px solid #D9DBE6;border-radius:8px;font-size:14px}
 select[data-bind]{height:38px}
 .field textarea{width:100%;padding:8px 10px;border:1px solid #D9DBE6;border-radius:6px;font-size:14px;resize:vertical}
-.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(201,165,60,.25)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #191713}
 .field input::placeholder,.field textarea::placeholder{font-size:12.5px;color:#5F5A72}
 .req::after{content:' *';color:var(--brand)}
 .toggle{display:flex;align-items:center;gap:10px;margin:6px 0 16px;cursor:pointer;font-size:14px}
@@ -87,7 +87,7 @@ select[data-bind]{height:38px}
 .card-courseinfo .field input[type=text],.card-courseinfo .field input[type=number]{width:50%;height:44px;font-size:15px}
 /* Auto-expanding textareas: long text wraps instead of cutting off horizontally */
 .card-courseinfo .field textarea{width:50%;min-height:44px;font-size:15px;line-height:1.45;padding:10px;border:1px solid #D9DBE6;border-radius:8px;resize:none;overflow:hidden;field-sizing:content}
-.card-courseinfo .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,16,46,.12)}
+.card-courseinfo .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #191713}
 @media(max-width:700px){.card-courseinfo .row{flex-wrap:wrap}}
 .card-courseinfo select[data-bind]{height:44px;font-size:15px}
 .card-courseinfo .gridhead{font-weight:400}
@@ -104,7 +104,7 @@ select[data-bind]{height:38px}
 .card-instructor .field:only-child{flex:1 1 100%}
 .card-instructor .field input[type=text],.card-instructor .field input[type=number]{width:50%;height:44px;font-size:15px}
 .card-instructor .field textarea{width:50%;min-height:44px;font-size:15px;line-height:1.45;padding:10px;border:1px solid #D9DBE6;border-radius:8px;resize:none;overflow:hidden;field-sizing:content}
-.card-instructor .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,16,46,.12)}
+.card-instructor .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #191713}
 @media(max-width:700px){.card-instructor .row{flex-wrap:wrap}}
 /* Textbooks tab: large cover holder on the left, four info fields on the right */
 .card-textbooks .row{flex-wrap:nowrap}
@@ -112,13 +112,13 @@ select[data-bind]{height:38px}
 .card-textbooks .field:only-child{flex:1 1 100%}
 .card-textbooks .field input[type=text],.card-textbooks .field input[type=number]{width:50%;height:44px;font-size:15px}
 .card-textbooks .field textarea{width:50%;min-height:44px;font-size:15px;line-height:1.45;padding:10px;border:1px solid #D9DBE6;border-radius:8px;resize:none;overflow:hidden;field-sizing:content}
-.card-textbooks .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,16,46,.12)}
+.card-textbooks .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #191713}
 .card-textbooks .tb-layout{display:flex;gap:20px;align-items:flex-start;margin-top:12px}
 .card-textbooks .tb-cover{flex:0 0 190px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .card-textbooks .tb-fields{flex:1;min-width:0;display:grid;grid-template-columns:1fr;gap:0}
 .card-textbooks .tb-fields .field{flex:1 1 auto;min-width:0}
 .card-textbooks .tb-fields .field textarea{width:50%;min-height:31px;font-size:15px;line-height:1.45;padding:10px;border:1px solid #D9DBE6;border-radius:8px;resize:none;overflow:hidden;field-sizing:content}
-.card-textbooks .tb-fields .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,16,46,.12)}
+.card-textbooks .tb-fields .field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #191713}
 .coverpick{display:inline-block;cursor:pointer}
 .coverpick input{display:none}
 .coverpick img{display:block;width:180px;height:auto;max-height:250px;object-fit:contain;border:1px solid #D9DBE6;border-radius:6px}
@@ -131,9 +131,9 @@ select[data-bind]{height:38px}
 @media(max-width:700px){.card-textbooks .row{flex-wrap:wrap}.card-textbooks .tb-layout{flex-direction:column}.card-textbooks .tb-cover{flex:none}.card-textbooks .tb-fields{grid-template-columns:1fr;width:100%}}
 /* Grading tab: cells are already fractional columns, so boxes fill the cell and grow vertically */
 .card-grading textarea[data-autogrow]{display:block;width:100%;box-sizing:border-box;min-height:38px;font-size:14px;line-height:1.45;padding:8px 10px;border:1px solid #D9DBE6;border-radius:6px;resize:none;overflow:hidden;field-sizing:content}
-.card-grading textarea[data-autogrow]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,16,46,.12)}
+.card-grading textarea[data-autogrow]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #191713}
 .card-grading input[type=number][data-bind]{display:block;width:100%;box-sizing:border-box;height:38px;font-size:14px;padding:8px 10px;border:1px solid #D9DBE6;border-radius:6px}
-.card-grading input[type=number][data-bind]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,16,46,.12)}
+.card-grading input[type=number][data-bind]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #191713}
 .card-grading .weightsuffix{font-size:15px;font-weight:700;color:#1A1428}
 .pols .polcard{border:1px solid #D9DBE6;border-radius:8px;padding:16px;margin-bottom:16px}
 .pols .polcard h3{margin:0 0 4px;font-size:16px;font-weight:700}
